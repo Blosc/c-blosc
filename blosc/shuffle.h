@@ -33,12 +33,12 @@ extern "C" {
 */
 BLOSC_NO_EXPORT void
 blosc_internal_shuffle(const size_t bytesoftype, const size_t blocksize,
-                       const uint8_t* _src, const uint8_t* _dest);
+                       const uint8_t* _src, uint8_t* _dest);
 
 BLOSC_NO_EXPORT int
 blosc_internal_bitshuffle(const size_t bytesoftype, const size_t blocksize,
-                          const uint8_t* const _src, const uint8_t* _dest,
-                          const uint8_t* _tmp);
+                          const uint8_t* const _src, uint8_t* _dest,
+                          uint8_t* _tmp);
 
 /**
   Primary unshuffle and bitunshuffle routine.
@@ -52,13 +52,13 @@ blosc_internal_bitshuffle(const size_t bytesoftype, const size_t blocksize,
 */
 BLOSC_NO_EXPORT void
 blosc_internal_unshuffle(const size_t bytesoftype, const size_t blocksize,
-                         const uint8_t* _src, const uint8_t* _dest);
+                         const uint8_t* _src, uint8_t* _dest);
 
 
 BLOSC_NO_EXPORT int
 blosc_internal_bitunshuffle(const size_t bytesoftype, const size_t blocksize,
-                            const uint8_t* const _src, const uint8_t* _dest,
-                            const uint8_t* _tmp);
+                            const uint8_t* const _src, uint8_t* _dest,
+                            uint8_t* _tmp);
 
 #ifdef __cplusplus
 }

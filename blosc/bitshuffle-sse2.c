@@ -19,12 +19,12 @@
 #if !defined(__SSE2__)
 #include <stdlib.h>
 
-int64_t blosc_internal_bshuf_trans_byte_elem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_byte_elem_sse2(const void* in, void* out, const size_t size,
                                                   const size_t elem_size, void* tmp_buf) {
     abort();
 }
 
-int64_t blosc_internal_bshuf_untrans_bit_elem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_untrans_bit_elem_sse2(const void* in, void* out, const size_t size,
 				                                   const size_t elem_size, void* tmp_buf) {
     abort();
 }
@@ -56,7 +56,7 @@ static void printxmm(__m128i xmm0)
 /* ---- Worker code that requires SSE2. Intel Petium 4 (2000) and later. ---- */
 
 /* Transpose bytes within elements for 16 bit elements. */
-static int64_t bshuf_trans_byte_elem_SSE_16(void* in, void* out, const size_t size) {
+static int64_t bshuf_trans_byte_elem_SSE_16(const void* in, void* out, const size_t size) {
 
     char* in_b = (char*) in;
     char* out_b = (char*) out;
@@ -88,7 +88,7 @@ static int64_t bshuf_trans_byte_elem_SSE_16(void* in, void* out, const size_t si
 
 
 /* Transpose bytes within elements for 32 bit elements. */
-static int64_t bshuf_trans_byte_elem_SSE_32(void* in, void* out, const size_t size) {
+static int64_t bshuf_trans_byte_elem_SSE_32(const void* in, void* out, const size_t size) {
 
     char* in_b = (char*) in;
     char* out_b = (char*) out;
@@ -132,7 +132,7 @@ static int64_t bshuf_trans_byte_elem_SSE_32(void* in, void* out, const size_t si
 
 
 /* Transpose bytes within elements for 64 bit elements. */
-static int64_t bshuf_trans_byte_elem_SSE_64(void* in, void* out, const size_t size) {
+static int64_t bshuf_trans_byte_elem_SSE_64(const void* in, void* out, const size_t size) {
 
     char* in_b = (char*) in;
     char* out_b = (char*) out;
@@ -201,7 +201,7 @@ static int64_t bshuf_trans_byte_elem_SSE_64(void* in, void* out, const size_t si
 
 
 /* Memory copy with bshuf call signature. */
-static int64_t bshuf_copy(void* in, void* out, const size_t size,
+static int64_t bshuf_copy(const void* in, void* out, const size_t size,
                           const size_t elem_size) {
 
     char* in_b = (char*) in;
@@ -213,7 +213,7 @@ static int64_t bshuf_copy(void* in, void* out, const size_t size,
 
 
 /* Transpose bytes within elements using best SSE algorithm available. */
-int64_t blosc_internal_bshuf_trans_byte_elem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_byte_elem_sse2(const void* in, void* out, const size_t size,
                                                   const size_t elem_size, void* tmp_buf) {
 
     int64_t count;
@@ -272,7 +272,7 @@ int64_t blosc_internal_bshuf_trans_byte_elem_sse2(void* in, void* out, const siz
 
 
 /* Transpose bits within bytes. */
-static int64_t bshuf_trans_bit_byte_sse2(void* in, void* out, const size_t size,
+static int64_t bshuf_trans_bit_byte_sse2(const void* in, void* out, const size_t size,
                                          const size_t elem_size) {
 
     char* in_b = (char*) in;
@@ -302,7 +302,7 @@ static int64_t bshuf_trans_bit_byte_sse2(void* in, void* out, const size_t size,
 
 
 /* Transpose bits within elements. */
-int64_t blosc_internal_bshuf_trans_bit_elem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_bit_elem_sse2(const void* in, void* out, const size_t size,
 				  const size_t elem_size, void* tmp_buf) {
 
     int64_t count;
@@ -321,7 +321,7 @@ int64_t blosc_internal_bshuf_trans_bit_elem_sse2(void* in, void* out, const size
 
 /* For data organized into a row for each bit (8 * elem_size rows), transpose
  * the bytes. */
-int64_t blosc_internal_bshuf_trans_byte_bitrow_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_byte_bitrow_sse2(const void* in, void* out, const size_t size,
 				     const size_t elem_size) {
 
     char* in_b = (char*) in;
@@ -426,7 +426,7 @@ int64_t blosc_internal_bshuf_trans_byte_bitrow_sse2(void* in, void* out, const s
 
 
 /* Shuffle bits within the bytes of eight element blocks. */
-int64_t blosc_internal_bshuf_shuffle_bit_eightelem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_shuffle_bit_eightelem_sse2(const void* in, void* out, const size_t size,
 					 const size_t elem_size) {
     /*  With a bit of care, this could be written such that such that it is */
     /*  in_buf = out_buf safe. */
@@ -463,7 +463,7 @@ int64_t blosc_internal_bshuf_shuffle_bit_eightelem_sse2(void* in, void* out, con
 
 
 /* Untranspose bits within elements. */
-int64_t blosc_internal_bshuf_untrans_bit_elem_sse2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_untrans_bit_elem_sse2(const void* in, void* out, const size_t size,
 				    const size_t elem_size, void* tmp_buf) {
 
     int64_t count;
