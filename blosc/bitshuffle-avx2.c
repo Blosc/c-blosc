@@ -21,12 +21,12 @@
 #if !defined(__AVX2__)
 #include <stdlib.h>
 
-int64_t blosc_internal_bshuf_trans_bit_elem_avx2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_bit_elem_avx2(const void* in, void* out, const size_t size,
                                                  const size_t elem_size, void* tmp_buf) {
     abort();
 }
 
-int64_t blosc_internal_bshuf_untrans_bit_elem_avx2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_untrans_bit_elem_avx2(const void* in, void* out, const size_t size,
                                                    const size_t elem_size, void* tmp_buf) {
     abort();
 }
@@ -62,7 +62,7 @@ static void printymm(__m256i ymm0)
 
 
 /* Transpose bits within bytes. */
-static int64_t bshuf_trans_bit_byte_avx2(void* in, void* out, const size_t size,
+static int64_t bshuf_trans_bit_byte_avx2(const void* in, void* out, const size_t size,
                                          const size_t elem_size) {
 
     char* in_b = (char*) in;
@@ -92,7 +92,7 @@ static int64_t bshuf_trans_bit_byte_avx2(void* in, void* out, const size_t size,
 }
 
 /* Transpose bits within elements. */
-int64_t blosc_internal_bshuf_trans_bit_elem_avx2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_trans_bit_elem_avx2(const void* in, void* out, const size_t size,
                                                  const size_t elem_size, void* tmp_buf) {
     int64_t count;
 
@@ -109,7 +109,7 @@ int64_t blosc_internal_bshuf_trans_bit_elem_avx2(void* in, void* out, const size
 
 /* For data organized into a row for each bit (8 * elem_size rows), transpose
  * the bytes. */
-static int64_t bshuf_trans_byte_bitrow_avx2(void* in, void* out, const size_t size,
+static int64_t bshuf_trans_byte_bitrow_avx2(const void* in, void* out, const size_t size,
                                             const size_t elem_size) {
 
     char* in_b = (char*) in;
@@ -204,7 +204,7 @@ static int64_t bshuf_trans_byte_bitrow_avx2(void* in, void* out, const size_t si
 
 
 /* Shuffle bits within the bytes of eight element blocks. */
-static int64_t bshuf_shuffle_bit_eightelem_avx2(void* in, void* out, const size_t size,
+static int64_t bshuf_shuffle_bit_eightelem_avx2(const void* in, void* out, const size_t size,
                                                 const size_t elem_size) {
 
     CHECK_MULT_EIGHT(size);
@@ -241,7 +241,7 @@ static int64_t bshuf_shuffle_bit_eightelem_avx2(void* in, void* out, const size_
 
 
 /* Untranspose bits within elements. */
-int64_t blosc_internal_bshuf_untrans_bit_elem_avx2(void* in, void* out, const size_t size,
+int64_t blosc_internal_bshuf_untrans_bit_elem_avx2(const void* in, void* out, const size_t size,
                                                    const size_t elem_size, void* tmp_buf) {
 
     int64_t count;
