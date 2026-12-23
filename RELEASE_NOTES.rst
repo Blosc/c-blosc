@@ -5,7 +5,7 @@
 Changes from 1.21.7 to 1.21.8
 =============================
 
-#XXX version-specific blurb XXX#
+* Internal BloscLZ codec updated to 2.7.2 from C-Blosc2.
 
 
 Changes from 1.21.6 to 1.21.7

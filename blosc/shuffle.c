@@ -357,6 +357,13 @@ void init_shuffle_implementation(void) {
   pthread_once(&implementation_initialized, &set_host_implementation);
 }
 
+#if defined(SHUFFLE_AVX2_ENABLED)
+int blosc_cpu_has_avx2(void) {
+  init_shuffle_implementation();
+  return host_implementation.shuffle == (shuffle_func)blosc_internal_shuffle_avx2;
+}
+#endif
+
 /*  Shuffle a block by dynamically dispatching to the appropriate
     hardware-accelerated routine at run-time. */
 void
