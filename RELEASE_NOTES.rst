@@ -5,7 +5,8 @@
 Changes from 1.21.7 to 1.21.8
 =============================
 
-* Internal BloscLZ codec updated to 2.7.2 from C-Blosc2.
+* Internal BloscLZ codec updated to 2.7.3 from C-Blosc2.  The decoder now
+  rejects blocks that end with a match and lack the final literal run.
 
 
 Changes from 1.21.6 to 1.21.7

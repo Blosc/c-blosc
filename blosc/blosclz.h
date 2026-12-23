@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#define BLOSCLZ_VERSION_STRING "2.7.2"
+#define BLOSCLZ_VERSION_STRING "2.7.3"
 
 /* Per-thread hash table reused across (independent) blocks, avoiding the
  * table memsets and the 64 KB stack frame.  Must be zero-initialized. */
