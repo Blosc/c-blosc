@@ -56,7 +56,7 @@ if(COMPILER_SUPPORT_SSE2)
 endif(COMPILER_SUPPORT_SSE2)
 if(COMPILER_SUPPORT_AVX2)
     message(STATUS "Adding run-time support for AVX2")
-    set(SOURCES ${SOURCES} shuffle-avx2.c bitshuffle-avx2.c)
+    set(SOURCES ${SOURCES} shuffle-avx2.c bitshuffle-avx2.c blosclz-avx2.c)
 endif(COMPILER_SUPPORT_AVX2)
 set(SOURCES ${SOURCES} shuffle.c)
 
@@ -176,10 +176,10 @@ if(COMPILER_SUPPORT_SSE2)
 endif(COMPILER_SUPPORT_SSE2)
 if(COMPILER_SUPPORT_AVX2)
     if (MSVC)
-        set_source_files_properties(shuffle-avx2.c bitshuffle-avx2.c
+        set_source_files_properties(shuffle-avx2.c bitshuffle-avx2.c blosclz-avx2.c
                 PROPERTIES COMPILE_FLAGS "/arch:AVX2")
     else (MSVC)
-        set_source_files_properties(shuffle-avx2.c bitshuffle-avx2.c
+        set_source_files_properties(shuffle-avx2.c bitshuffle-avx2.c blosclz-avx2.c
                 PROPERTIES COMPILE_FLAGS -mavx2)
     endif (MSVC)
 
@@ -189,6 +189,7 @@ if(COMPILER_SUPPORT_AVX2)
     set_property(
         SOURCE shuffle.c
         APPEND PROPERTY COMPILE_DEFINITIONS SHUFFLE_AVX2_ENABLED)
+    set_property(SOURCE blosclz.c APPEND PROPERTY COMPILE_DEFINITIONS BLOSCLZ_AVX2_ENABLED)
 endif(COMPILER_SUPPORT_AVX2)
 
 # When the option has been selected to compile the test suite,

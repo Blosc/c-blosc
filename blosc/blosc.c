@@ -591,7 +591,7 @@ static int get_accel(const struct blosc_context* context) {
 static int blosc_c(const struct blosc_context* context, int32_t blocksize,
                    int32_t leftoverblock, int32_t ntbytes, int32_t maxbytes,
                    const uint8_t *src, uint8_t *dest, uint8_t *tmp,
-                   uint8_t *tmp2)
+                   uint8_t *tmp2, blosclz_state **state)
 {
   int8_t header_flags = *(context->header_flags);
   int dont_split = (header_flags & 0x10) >> 4;
@@ -632,6 +632,10 @@ static int blosc_c(const struct blosc_context* context, int32_t blocksize,
     nsplits = 1;
   }
   neblock = blocksize / nsplits;
+  if (context->compcode == BLOSC_BLOSCLZ && *state == NULL &&
+      (context->nblocks > 1 || nsplits > 1)) {
+    *state = calloc(1, sizeof(**state));
+  }
   for (j = 0; j < nsplits; j++) {
     dest += sizeof(int32_t);
     ntbytes += (int32_t)sizeof(int32_t);
@@ -651,7 +655,7 @@ static int blosc_c(const struct blosc_context* context, int32_t blocksize,
     }
     if (context->compcode == BLOSC_BLOSCLZ) {
       cbytes = blosclz_compress(context->clevel, _tmp+j*neblock, neblock,
-                                dest, maxout, !dont_split);
+                                dest, maxout, *state);
     }
     #if defined(HAVE_LZ4)
     else if (context->compcode == BLOSC_LZ4) {
@@ -812,6 +816,7 @@ static int serial_blosc(struct blosc_context* context)
   int32_t ebsize = context->blocksize + context->typesize * (int32_t)sizeof(int32_t);
   int32_t ntbytes = context->num_output_bytes;
 
+  blosclz_state *state = NULL;
   uint8_t *tmp = my_malloc(context->blocksize + ebsize);
   uint8_t *tmp2 = tmp + context->blocksize;
 
@@ -836,7 +841,7 @@ static int serial_blosc(struct blosc_context* context)
         /* Regular compression */
         cbytes = blosc_c(context, bsize, leftoverblock, ntbytes,
                          context->destsize, context->src+j*context->blocksize,
-                         context->dest+ntbytes, tmp, tmp2);
+                         context->dest+ntbytes, tmp, tmp2, &state);
         if (cbytes == 0) {
           ntbytes = 0;              /* incompressible data */
           break;
@@ -865,6 +870,7 @@ static int serial_blosc(struct blosc_context* context)
   }
 
   /* Free temporaries */
+  free(state);
   my_free(tmp);
 
   return ntbytes;
@@ -1717,6 +1723,7 @@ int blosc_getitem(const void* src, int start, int nitems, void* dest) {
 static void *t_blosc(void *ctxt)
 {
   struct thread_context* context = (struct thread_context*)ctxt;
+  blosclz_state *state = NULL;
   int32_t cbytes, ntdest;
   int32_t tblocks;              /* number of blocks per thread */
   int32_t leftover2;
@@ -1819,7 +1826,7 @@ static void *t_blosc(void *ctxt)
         else {
           /* Regular compression */
           cbytes = blosc_c(context->parent_context, bsize, leftoverblock, 0, ebsize,
-                           src+nblock_*blocksize, tmp2, tmp, tmp3);
+                           src+nblock_*blocksize, tmp2, tmp, tmp3, &state);
         }
       }
       else {
@@ -1891,6 +1898,7 @@ static void *t_blosc(void *ctxt)
   }
 
   /* Cleanup our working space and context */
+  free(state);
   my_free(context->tmp);
   my_free(context);
 

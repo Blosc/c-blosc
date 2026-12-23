@@ -18,35 +18,36 @@
 #ifndef BLOSCLZ_H
 #define BLOSCLZ_H
 
+#include "blosc-common.h"
+
 #if defined (__cplusplus)
 extern "C" {
 #endif
 
-#define BLOSCLZ_VERSION_STRING "2.5.1"
+#define BLOSCLZ_VERSION_STRING "2.7.3"
+
+/* Per-thread hash table reused across (independent) blocks, avoiding the
+ * table memsets and the 64 KB stack frame.  Must be zero-initialized. */
+typedef struct {
+  uint32_t base;    /* entries below base are stale (from previous blocks) */
+  uint32_t tagged;  /* use base tags instead of clearing (hint from last probe) */
+  uint32_t htab[1U << 14];
+} blosclz_state;
 
 
 /**
-  Compress a block of data in the input buffer and returns the size of
-  compressed block. The size of input buffer is specified by
-  length. The minimum input buffer size is 16.
+  Compress length bytes at level 1 through 9. Return the compressed size,
+  or 0 if the input is incompressible or the output does not fit in maxout.
+  The minimum input and output sizes are 16 and 66 bytes, respectively.
 
-  The output buffer must be at least 5% larger than the input buffer
-  and can not be smaller than 66 bytes.
-
-  If the input is not compressible, or output does not fit in maxout
-  bytes, the return value will be 0 and you will have to discard the
-  output buffer.
-
-  The acceleration parameter is related with the frequency for
-  updating the internal hash.  An acceleration of 1 means that the
-  internal hash is updated at full rate.  A value < 1 is not allowed
-  and will be silently set to 1.
+  Pass a zero-initialized state for reuse across independent blocks on one
+  thread, or NULL for a single call.
 
   The input buffer and the output buffer can not overlap.
 */
 
-int blosclz_compress(int opt_level, const void* input, int length,
-                     void* output, int maxout, int split_block);
+BLOSC_NO_EXPORT int blosclz_compress(int clevel, const void* input, int length,
+                                     void* output, int maxout, blosclz_state* state);
 
 /**
   Decompress a block of compressed data and returns the size of the
@@ -60,7 +61,7 @@ int blosclz_compress(int opt_level, const void* input, int length,
   more than what is specified in maxout.
  */
 
-int blosclz_decompress(const void* input, int length, void* output, int maxout);
+BLOSC_NO_EXPORT int blosclz_decompress(const void* input, int length, void* output, int maxout);
 
 #if defined (__cplusplus)
 }

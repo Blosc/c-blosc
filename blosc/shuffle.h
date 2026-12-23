@@ -21,6 +21,8 @@
 extern "C" {
 #endif
 
+BLOSC_NO_EXPORT int blosc_cpu_has_avx2(void);
+
 /**
   Primary shuffle and bitshuffle routines.
   This function dynamically dispatches to the appropriate hardware-accelerated
