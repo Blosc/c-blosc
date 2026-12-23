@@ -45,8 +45,17 @@ int main(void) {
   src[size - 1] = '!';
   if (blosclz_decompress(stream, sizeof(stream), decoded, size) != size ||
       memcmp(decoded, src, size) != 0 ||
-      blosclz_decompress(stream, sizeof(stream) - 1, decoded, size) != 0) {
+      blosclz_decompress(stream, sizeof(stream) - 1, decoded, size) != 0 ||
+      blosclz_decompress(stream, sizeof(stream) - 2, decoded, size) != 0) {
     printf("BloscLZ long match failure\n");
+    return EXIT_FAILURE;
+  }
+
+  /* Repeat the missing final literal case with enough input for the fast loop. */
+  uint8_t fast_stream[40] = {0x20, 'a', 0xe0};
+  memset(fast_stream + 3, 255, sizeof(fast_stream) - 5);  /* Leave length terminator and offset zero. */
+  if (blosclz_decompress(fast_stream, sizeof(fast_stream), decoded, sizeof(decoded)) != 0) {
+    printf("BloscLZ accepted a final match in the fast loop\n");
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;

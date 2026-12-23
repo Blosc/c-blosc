@@ -2112,8 +2112,9 @@ BLOSCLZ_NOINLINE int blosclz_decompress_tail(
         return 0;
       }
 
+      /* BloscLZ streams end with a literal run. */
       if (BLOSCLZ_UNLIKELY(ip >= ip_limit)) {
-        break;
+        return 0;
       }
       ctrl = *ip++;
       ref = op - ofs - 1;
@@ -2230,7 +2231,7 @@ int blosclz_decompress(const void* input, int length, void* output, int maxout) 
         }
         ref = op - ofs - 1;
         if (DECODE_UNLIKELY(ip >= ip_limit)) {
-          return (int)(op - out_base);
+          return 0;
         }
         ctrl = *ip++;
         op = blosclz_copy_match_dispatch(op, ref, len, op_limit);
